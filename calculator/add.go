@@ -1,6 +1,6 @@
 package calculator
 
-// Add возвращает сумму двух чисел.
+// Add возвращает сумму двух чисел c плав точкой.
 func Add(a, b float64) float64 {
 	return a + b
 }
