@@ -1,0 +1,8 @@
+# Go build outputs
+*.exe
+*.test
+*.out
+
+# IDE/editor files
+.vscode/
+.idea/

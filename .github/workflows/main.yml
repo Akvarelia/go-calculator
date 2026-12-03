@@ -1,0 +1,73 @@
+name: Go CI
+
+on:
+  # Проверяем каждый коммит в любой ветке, включая main, development и release.
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+  # Проверяем Pull Request перед слиянием в main.
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v7
+
+      - name: Установить Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Проверить форматирование
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then
+            echo "Следующие Go-файлы нужно отформатировать командой gofmt:" 
+            echo "$files"
+            exit 1
+          fi
+
+      - name: Статический анализ
+        run: go vet ./...
+
+      - name: Запустить unit-тесты
+        run: go test -v -race ./...
+
+      - name: Собрать проект
+        run: go build -v ./...
+
+  docs:
+    name: Generate documentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v7
+
+      - name: Установить Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Сгенерировать API-документацию
+        run: bash scripts/generate-docs.sh
+
+      - name: Сохранить документацию как артефакт запуска CI
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-documentation
+          path: docs/API.md
+          if-no-files-found: error
+          retention-days: 30
